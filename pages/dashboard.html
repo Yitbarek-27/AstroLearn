@@ -460,10 +460,13 @@ function getCourseProgress(courseNumber){
         const lessonKey =
             `course${courseNumber}Lesson${i}`;
 
-        if(
-            localStorage.getItem(lessonKey)
-            === "completed"
-        ){
+        const done =
+            localStorage.getItem(lessonKey) === "true" ||
+            localStorage.getItem(lessonKey) === "completed" ||
+            (courseNumber === 1 &&
+             localStorage.getItem(`lesson${i}Complete`));
+
+        if(done){
 
             completed++;
 
@@ -595,8 +598,9 @@ let certificateHTML = "";
 certificateCourses.forEach(course => {
 
     if(
-        localStorage.getItem(course.key)
-        === "true"
+        localStorage.getItem(course.key) === "true" ||
+        (course.number === 1 &&
+         localStorage.getItem("examPassed") === "true")
     ){
 
         certificates++;
