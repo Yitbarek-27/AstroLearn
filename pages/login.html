@@ -62,100 +62,21 @@ Don't have an account?
 </section>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../supabase.js"></script>
 <script>
+document.getElementById("loginForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
 
-document.getElementById("loginForm").addEventListener("submit", function(event){
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) return showMessage("loginMessage", "❌ " + error.message, false);
 
-    event.preventDefault();
-
-    const email =
-        document.getElementById("loginEmail")
-        .value
-        .trim()
-        .toLowerCase();
-
-    const password =
-        document.getElementById("loginPassword")
-        .value;
-
-    const message =
-        document.getElementById("loginMessage");
-
-
-    /* Get saved account */
-
-    const savedUser =
-        JSON.parse(
-            localStorage.getItem("astroLearnUser")
-        );
-
-
-    /* Check account */
-
-    if(!savedUser){
-
-        message.textContent =
-            "❌ No AstroLearn account found. Please sign up first.";
-
-        message.style.color = "#ff6b6b";
-
-        return;
-
-    }
-
-
-    /* Check email and password */
-
-    if(
-        savedUser.email !== email ||
-        savedUser.password !== password
-    ){
-
-        message.textContent =
-            "❌ Incorrect email or password.";
-
-        message.style.color = "#ff6b6b";
-
-        return;
-
-    }
-
-
-    /* Successful login */
-
-    localStorage.setItem(
-        "astroLearnLoggedIn",
-        "true"
-    );
-
-    localStorage.setItem(
-        "astroLearnCurrentUser",
-        savedUser.email
-    );
-
-    localStorage.setItem(
-        "studentName",
-        savedUser.name
-    );
-
-
-    message.textContent =
-        "✅ Login successful!";
-
-    message.style.color =
-        "#4ade80";
-
-
-    /* Go to dashboard */
-
-    setTimeout(function(){
-
-        window.location.href = "dashboard.html";
-
-    }, 600);
-
+  rememberStudent(data.user);
+  showMessage("loginMessage", "✅ Login successful!", true);
+  setTimeout(() => window.location.href = "dashboard.html", 600);
 });
-
 </script>
 
 </body>
